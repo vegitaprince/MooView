@@ -31,16 +31,24 @@ internal static class RenameTests
         Reject(() => Imaging.RenameTargets(sources, "Collision_{n}", 12, 5), "rename refuses to overwrite an existing target");
         Check(File.ReadAllText(existing) == "keep-existing" && sources.All(File.Exists), "failed rename validation preserves existing files and sources");
 
+        foreach (var sep in new[] { "", "_", "-" }) Check(Path.GetFileName(Imaging.RenameNumberedTargets([sources[0]], "Photo", sep, 12, 5)[0]) == "Photo" + sep + "00012.png", "title/separator API: " + (sep.Length == 0 ? "none" : sep));
+        Check(Path.GetFileName(Imaging.RenameNumberedTargets([sources[0]], "{n}", "_", 1)[0]) == "{n}_001.png", "title braces are literal rather than pattern tokens");
+        Check(Path.GetFileName(Imaging.RenameNumberedTargets([sources[0]], "", "_", 1)[0]) == "001.png", "empty title omits the separator");
+        Reject(() => Imaging.RenameNumberedTargets(sources, "../unsafe", "_", 1), "invalid title cannot move files into another folder");
+        Reject(() => Imaging.RenameNumberedTargets(sources, "Title", "/", 1), "separator only accepts the three advertised choices");
         bool english = L10n.Instance.English;
         try
         {
             L10n.Instance.English = false;
             var dialog = new RenameWindow(owner, sources);
             Check(dialog.StartInput.Text == "1" && (int)dialog.DigitsInput.SelectedItem == 3 && dialog.CanContinue, "rename dialog retains the previous 001 defaults");
+            Check(((System.Windows.Controls.ComboBoxItem)dialog.SeparatorInput.SelectedItem).Content.ToString() == L10n.T("RenameUnderscore"), "separator dropdown displays its human label rather than an object or pattern");
             dialog.StartInput.Text = "12"; dialog.DigitsInput.SelectedItem = 5;
             Check(dialog.PreviewText.Contains("Image_00012.png") && dialog.PreviewText.Contains("Image_00014.exr"), "rename preview updates immediately for start and digit selection");
-            dialog.PatternInput.Text = "{name}_{n}";
-            Check(dialog.PreviewText.Contains("Original_00012.png"), "rename preview combines the original name with custom numbering");
+            dialog.TitleInput.Text = "Holiday"; dialog.SeparatorInput.SelectedValue = "-";
+            Check(dialog.PreviewText.Contains("Holiday-00012.png"), "rename preview combines a literal title, hyphen and numbering");
+            dialog.SeparatorInput.SelectedValue = ""; Check(dialog.PreviewText.Contains("Holiday00012.png"), "dialog supports no separator");
+            dialog.TitleInput.Text = ""; Check(dialog.PreviewText.Contains("00012.png") && !dialog.PreviewText.Contains("_00012"), "dialog supports number-only names");
             foreach (string invalid in new[] { "", "-1", "1.5", "abc", "2147483648" })
             {
                 dialog.StartInput.Text = invalid;
@@ -48,10 +56,10 @@ internal static class RenameTests
             }
             dialog.StartInput.Text = "2147483647";
             Check(!dialog.CanContinue && dialog.ValidationText.Contains("마지막"), "rename dialog validates the final number across the full selection");
-            dialog.StartInput.Text = "12"; dialog.PatternInput.Text = "Collision_{n}";
+            dialog.StartInput.Text = "12"; dialog.TitleInput.Text = "Collision"; dialog.SeparatorInput.SelectedValue = "_";
             Check(!dialog.TryAccept() && dialog.Options == null && File.ReadAllText(existing) == "keep-existing", "rename dialog rechecks target collisions before accepting");
-            dialog.PatternInput.Text = "Final_{n}";
-            Check(dialog.TryAccept() && dialog.Options == new RenameOptions("Final_{n}", 12, 5), "rename dialog passes the selected options to the batch operation");
+            dialog.TitleInput.Text = "Final";
+            Check(dialog.TryAccept() && dialog.Options == new RenameOptions("Final", "_", 12, 5), "rename dialog passes the selected options to the batch operation");
             dialog.Measure(new Size(560, 700)); dialog.Arrange(new Rect(0, 0, 560, dialog.DesiredSize.Height)); dialog.UpdateLayout();
             var root = (FrameworkElement)dialog.Content; root.Measure(new Size(520, 650)); root.Arrange(new Rect(0, 0, 520, root.DesiredSize.Height)); root.UpdateLayout();
             Check(dialog.StartInput.ActualWidth > 150 && dialog.DigitsInput.ActualWidth > 130, "rename numeric controls retain readable widths");
@@ -60,11 +68,11 @@ internal static class RenameTests
             host.Measure(new Size(560, 700)); host.Arrange(new Rect(0, 0, 560, host.DesiredSize.Height)); host.UpdateLayout();
             var preview = new RenderTargetBitmap(560, (int)Math.Ceiling(host.ActualHeight), 96, 96, PixelFormats.Pbgra32); preview.Render(host); Imaging.Save(preview, Path.Combine(AppContext.BaseDirectory, "preview-rename.png")); host.Child = null; dialog.Close();
             L10n.Instance.English = true;
-            var translated = new RenameWindow(owner, sources, new("Photo_{n}", 20, 4));
+            var translated = new RenameWindow(owner, sources, new("Photo", "_", 20, 4));
             Check(translated.StartInput.Text == "20" && (int)translated.DigitsInput.SelectedItem == 4 && translated.PreviewText.Contains("Photo_0020.png") && System.Windows.Automation.AutomationProperties.GetName(translated.StartInput) == "Start number", "rename dialog restores session choices and uses English labels"); translated.Close();
         }
         finally { L10n.Instance.English = english; }
-        var target = Imaging.RenameTargets(sources, "Final_{n}", 12, 5); Imaging.Rename(sources, target);
+        var target = Imaging.RenameNumberedTargets(sources, "Final", "_", 12, 5); Imaging.Rename(sources, target);
         Check(!sources.Any(File.Exists) && target.Select((p, i) => File.ReadAllText(p) == "image-payload-" + i).All(value => value), "batch rename applies previewed numbers and preserves image contents");
         Check(File.ReadAllText(existing) == "keep-existing", "batch rename leaves unrelated files intact");
     }

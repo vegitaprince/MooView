@@ -38,16 +38,28 @@ public static class Imaging
         if (pattern.Contains('/') || pattern.Contains('\\')) throw new ArgumentException(L10n.Choose("이름에는 경로를 넣을 수 없습니다.", "A filename cannot contain a path."));
         var format = "D" + digits.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var result = sources.Select((p, i) => Path.Combine(Path.GetDirectoryName(p)!, pattern.Replace("{name}", Path.GetFileNameWithoutExtension(p)).Replace("{n}", (start + i).ToString(format, System.Globalization.CultureInfo.InvariantCulture)) + Path.GetExtension(p))).ToArray();
+        return ValidateRenameTargets(sources, result, checkExisting);
+    }
+    public static string[] RenameNumberedTargets(string[] sources, string title, string separator, int start, int digits = 3, bool checkExisting = true)
+    {
+        ValidateRenameNumbering(sources.Length, start, digits);
+        if (separator is not ("" or "_" or "-")) throw new ArgumentException(L10n.T("RenameInvalidSeparator"));
+        if (title.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new ArgumentException(L10n.T("RenameInvalidTitle"));
+        string prefix = title.Length == 0 ? "" : title + separator;
+        var result = sources.Select((p, i) => Path.Combine(Path.GetDirectoryName(p)!, prefix + (start + i).ToString("D" + digits, System.Globalization.CultureInfo.InvariantCulture) + Path.GetExtension(p))).ToArray();
+        return ValidateRenameTargets(sources, result, checkExisting);
+    }
+    static string[] ValidateRenameTargets(string[] sources, string[] result, bool checkExisting)
+    {
         foreach (var p in result)
         {
             string name = Path.GetFileName(p);
             if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith(' ') || name.EndsWith('.') || Path.GetFileNameWithoutExtension(name).ToUpperInvariant() is "CON" or "PRN" or "AUX" or "NUL" || System.Text.RegularExpressions.Regex.IsMatch(name, @"^(COM|LPT)[1-9](\.|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 throw new ArgumentException(L10n.Choose("사용할 수 없는 파일 이름입니다: ", "Invalid filename: ") + name);
         }
-        if (result.Distinct(StringComparer.OrdinalIgnoreCase).Count() != result.Length) throw new ArgumentException(L10n.Choose("중복된 이름입니다. {n}을 넣으세요.", "Duplicate names. Include {n} in the pattern."));
+        if (result.Distinct(StringComparer.OrdinalIgnoreCase).Count() != result.Length) throw new ArgumentException(L10n.Choose("중복된 파일 이름입니다.", "Duplicate filenames."));
         if (checkExisting) foreach (var p in result) if (File.Exists(p) && !sources.Contains(p, StringComparer.OrdinalIgnoreCase)) throw new IOException(L10n.Choose("이미 존재하는 파일: ", "File already exists: ") + p);
         return result;
     }
     public static void Rename(string[] src, string[] dst) { var temp = src.Select(p => Path.Combine(Path.GetDirectoryName(p)!, ".mooview-" + Guid.NewGuid().ToString("N") + ".tmp")).ToArray(); int staged = 0, done = 0; try { for (; staged < src.Length; staged++) File.Move(src[staged], temp[staged]); for (; done < src.Length; done++) File.Move(temp[done], dst[done]); } catch { for (int i = done - 1; i >= 0; i--) File.Move(dst[i], temp[i]); for (int i = staged - 1; i >= 0; i--) File.Move(temp[i], src[i]); throw; } }
 }
-

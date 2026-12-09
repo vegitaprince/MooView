@@ -1,3 +1,15 @@
+# MooView 2.0.2
+
+- Replace filename pattern entry with Title, Separator (none / underscore / hyphen), Start number and Number of digits. Titles are literal text; no `{n}` syntax is needed.
+- Keep live preview, session choices, original extensions, complete confirmation and transactional rename/collision checks. Empty titles produce number-only filenames.
+- Verified the full viewer UI regression suite and focused rename cases, including all separator choices and literal braces in titles.
+
+## 한국어
+
+- 이름 바꾸기 입력을 제목·구분자·시작 번호·숫자 자리수로 정리했습니다.
+- 언더바·하이픈·구분자 없음 중에서 선택하며, 제목을 비우면 번호만 붙습니다.
+- 미리보기와 최종 확인, 확장자 유지, 중복 방지 기능을 유지합니다.
+
 # MooView 2.0.1
 
 - Added a batch rename dialog with configurable starting number and digit width (1–12), a live sample preview, and remembered choices within the current session.
