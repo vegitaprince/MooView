@@ -2,13 +2,15 @@
 
 A compact Windows image viewer with an icon-only interface, Korean/English UI, animated GIF playback, multi-image layouts, and a small layered editor.
 
-Windows 10/11 x64. [Download the portable ZIP](https://github.com/vegitaprince/MooView/releases/download/v2.0.2/MooView-Portable-2.0.2-x64.zip), extract the entire folder, and run `MooView.exe`. The package includes .NET and the image decoders.
+Windows 10/11 x64. [Download the portable ZIP](https://github.com/vegitaprince/MooView/releases/download/v2.0.3/MooView-Portable-2.0.3-x64.zip), extract the entire folder, and run `MooView.exe`. The package includes .NET and the image decoders.
 
 ## Batch rename numbering
 
 Select files in the sidebar and click Rename. Enter a **Title**, choose **Separator** (none, underscore or hyphen), **Start number** (0 or greater), and **Number of digits** (1–12). No pattern syntax is needed. The preview updates as you type. For example, title `Final`, underscore, start 12 and 5 digits produces `Final_00012`, `Final_00013`, preserving each original extension. Leave the title empty for numbers only. Digit width is a minimum: 98, 99, 100 with width 2 never truncates a number. The dialog reuses your choices during the current app session; a new session starts with `Image`, underscore, 1 and 3 digits. Continue shows the complete confirmation before any files change. Invalid numbers, sequence overflow and existing/duplicate target names are rejected.
 
 파일 이름 바꾸기는 제목 + 구분자(없음 / 언더바 / 하이픈) + 시작 번호 + 숫자 자리수(1~12자리)를 입력합니다. 예: 제목 Final, 언더바, 시작 12, 5자리 → `Final_00012`, `Final_00013`. 제목을 비우면 번호만 붙습니다. 미리보기와 최종 확인 후 적용하며 확장자는 유지합니다.
+
+Renumbering preserves the current image order, selection and Shift-selection anchor even when new names overlap old names (001/002/003 → 002/003/004). The viewer list changes only after the disk rename succeeds. Run `MooView.exe --rename-test` from a writable build directory for the focused rename regressions; results are written to `rename-test.txt` next to the executable.
 
 ## A/B wipe comparison
 

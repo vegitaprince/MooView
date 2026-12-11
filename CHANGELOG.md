@@ -1,3 +1,15 @@
+# MooView 2.0.3
+
+- Fix overlapping batch renumbering (for example, 001/002/003 → 002/003/004) corrupting the in-memory file order and collapsing the selection. Map original paths once and commit the list/selection only after the disk rename succeeds.
+- Preserve the current image, multi-page grouping and Shift-selection anchor; discard thumbnails whose filenames may now identify different images.
+- Add filesystem and viewer regressions for increments/decrements, nonadjacent selection, digit-width boundaries, swaps, unchanged names and transaction rollback.
+
+## 한국어
+
+- 기존 파일 이름과 새 번호가 겹칠 때 목록 순서와 선택 항목이 잘못 갱신되는 문제를 수정했습니다. 예: 001·002·003 → 002·003·004.
+- 현재 이미지와 여러 장 보기 위치, Shift 선택 기준을 유지하고 잘못된 썸네일이 남지 않도록 했습니다.
+- 번호 증가·감소, 일부 파일 선택, 자리수 경계, 이름 교환, 변경 실패 시 복구를 포함한 회귀 테스트를 추가했습니다.
+
 # MooView 2.0.2
 
 - Replace filename pattern entry with Title, Separator (none / underscore / hyphen), Start number and Number of digits. Titles are literal text; no `{n}` syntax is needed.
