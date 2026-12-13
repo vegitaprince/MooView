@@ -2,7 +2,7 @@
 
 A compact Windows image viewer with an icon-only interface, Korean/English UI, animated GIF playback, multi-image layouts, and a small layered editor.
 
-Windows 10/11 x64. [Download the portable ZIP](https://github.com/vegitaprince/MooView/releases/download/v2.0.3/MooView-Portable-2.0.3-x64.zip), extract the entire folder, and run `MooView.exe`. The package includes .NET and the image decoders.
+Windows 10/11 x64. [Download the portable ZIP](https://github.com/vegitaprince/MooView/releases/download/v2.0.4/MooView-Portable-2.0.4-x64.zip), extract the entire folder, and run `MooView.exe`. The package includes .NET and the image decoders.
 
 ## Batch rename numbering
 

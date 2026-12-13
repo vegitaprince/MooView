@@ -1,3 +1,7 @@
+# MooView 2.0.4
+
+- Use image format names in Explorer and refresh existing registrations at startup without changing the default app.
+
 # MooView 2.0.3
 
 - Fix overlapping batch renumbering (for example, 001/002/003 → 002/003/004) corrupting the in-memory file order and collapsing the selection. Map original paths once and commit the list/selection only after the disk rename succeeds.
